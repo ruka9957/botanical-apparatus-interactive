@@ -28,7 +28,12 @@ export class CardPrinter{
   if(this.selectionKey===key&&this.preparation)return this.preparation;
   this.currentAssets=[...assets];
   this.selectionKey=key;
-  this.preparation=composeChimeCard(assets);
+  this.progress='正在准备卡片素材，请稍候…';
+  this.preparation=composeChimeCard(assets,{onProgress:message=>{
+   if(this.selectionKey!==key)return;
+   this.progress=message;
+   if(this.phase==='preparing')this.status.textContent=message;
+  }});
   this.preparation.catch(()=>{});
   return this.preparation;
  }
@@ -41,7 +46,7 @@ export class CardPrinter{
   this.download.hidden=true;
   this.retry.hidden=true;
   let result;
-  try{result=await this.prepare(assets);}catch(e){
+  try{const preparation=this.prepare(assets);this.status.textContent=this.progress;result=await preparation;}catch(e){
    if(run!==this.run)return;
    this.phase='idle';
    this.unit.dataset.state='idle';
